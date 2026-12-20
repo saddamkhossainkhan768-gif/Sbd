@@ -125,10 +125,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _loading
                       ? null
                       : () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const SignupScreen(),
-                            ),
+                          MaterialPageRoute(
+                            builder: (_) => const SignupScreen(),
                           ),
+                        ),
                   child: const Text('অ্যাকাউন্ট নেই? নতুন অ্যাকাউন্ট খুলুন'),
                 ),
               ],

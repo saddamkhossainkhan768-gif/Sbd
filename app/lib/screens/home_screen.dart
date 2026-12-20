@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'chat_list_screen.dart';
+import 'contacts_screen.dart';
+
+/// হোম পর্দা: নিচে দুটি ট্যাব — চ্যাট ও পরিচিত।
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -9,41 +13,27 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String? _displayName;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadProfile();
-  }
-
-  Future<void> _loadProfile() async {
-    final client = Supabase.instance.client;
-    final user = client.auth.currentUser;
-    if (user == null) return;
-    try {
-      final row = await client
-          .from('profiles')
-          .select('display_name')
-          .eq('id', user.id)
-          .maybeSingle();
-      if (mounted && row != null) {
-        setState(() => _displayName = row['display_name'] as String?);
-      }
-    } catch (_) {
-      // প্রোফাইল না পেলেও ইমেইল দেখানো হবে।
-    }
-  }
+  int _tabIndex = 0;
+  final _chatListKey = GlobalKey<ChatListScreenState>();
+  final _contactsKey = GlobalKey<ContactsScreenState>();
 
   Future<void> _logout() async {
     await Supabase.instance.client.auth.signOut();
     // AuthGate নিজে নিজে লগইন পর্দায় ফিরিয়ে নেবে।
   }
 
+  void _selectTab(int index) {
+    setState(() => _tabIndex = index);
+    // ট্যাবে ফিরলেই তালিকা হালনাগাদ করা হয়।
+    if (index == 0) {
+      _chatListKey.currentState?.refresh();
+    } else {
+      _contactsKey.currentState?.refresh();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final email = Supabase.instance.client.auth.currentUser?.email ?? '';
     return Scaffold(
       appBar: AppBar(
         title: const Text('SBD'),
@@ -55,42 +45,28 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.chat_bubble_outline,
-                size: 72,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(height: 24),
-              Text(
-                _displayName != null
-                    ? 'স্বাগতম, $_displayName!'
-                    : 'স্বাগতম!',
-                style: theme.textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(email, style: theme.textTheme.bodyLarge),
-              const SizedBox(height: 16),
-              Text(
-                'পরিচিতদের তালিকা ও চ্যাট পরের ধাপে আসছে।',
-                style: theme.textTheme.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: _logout,
-                icon: const Icon(Icons.logout),
-                label: const Text('লগআউট'),
-              ),
-            ],
+      body: IndexedStack(
+        index: _tabIndex,
+        children: [
+          ChatListScreen(key: _chatListKey),
+          ContactsScreen(key: _contactsKey),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tabIndex,
+        onDestinationSelected: _selectTab,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.chat_bubble_outline),
+            selectedIcon: Icon(Icons.chat_bubble),
+            label: 'চ্যাট',
           ),
-        ),
+          NavigationDestination(
+            icon: Icon(Icons.people_outline),
+            selectedIcon: Icon(Icons.people),
+            label: 'পরিচিত',
+          ),
+        ],
       ),
     );
   }
