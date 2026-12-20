@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth_errors.dart';
 import '../time_format.dart';
+import '../widgets/user_avatar.dart';
 import 'chat_screen.dart';
 
 class _ChatEntry {
@@ -11,6 +12,7 @@ class _ChatEntry {
     required this.displayName,
     required this.username,
     required this.sortTime,
+    this.avatarUrl,
     this.lastMessage,
     this.lastMessageMine = false,
   });
@@ -19,6 +21,7 @@ class _ChatEntry {
   final String displayName;
   final String username;
   final DateTime sortTime;
+  final String? avatarUrl;
   final String? lastMessage;
   final bool lastMessageMine;
 }
@@ -69,7 +72,7 @@ class ChatListScreenState extends State<ChatListScreen> {
       if (otherIds.isNotEmpty) {
         final profiles = await client
             .from('profiles')
-            .select('id, display_name, username')
+            .select('id, display_name, username, avatar_url')
             .inFilter('id', otherIds);
         for (final profile in profiles) {
           profilesById[profile['id'] as String] = profile;
@@ -111,6 +114,7 @@ class ChatListScreenState extends State<ChatListScreen> {
             conversationId: row['id'] as String,
             displayName: profile?['display_name'] as String? ?? 'অজানা',
             username: profile?['username'] as String? ?? '',
+            avatarUrl: profile?['avatar_url'] as String?,
             sortTime:
                 lastTime ??
                 DateTime.tryParse(row['created_at'] as String? ?? '') ??
@@ -145,6 +149,7 @@ class ChatListScreenState extends State<ChatListScreen> {
           conversationId: entry.conversationId,
           otherDisplayName: entry.displayName,
           otherUsername: entry.username,
+          otherAvatarUrl: entry.avatarUrl,
         ),
       ),
     );
@@ -175,13 +180,9 @@ class ChatListScreenState extends State<ChatListScreen> {
               ? 'আপনি: ${entry.lastMessage}'
               : entry.lastMessage!;
           return ListTile(
-            leading: CircleAvatar(
-              backgroundColor: theme.colorScheme.primaryContainer,
-              child: Text(
-                entry.displayName.isEmpty
-                    ? '?'
-                    : entry.displayName.characters.first,
-              ),
+            leading: UserAvatar(
+              displayName: entry.displayName,
+              avatarUrl: entry.avatarUrl,
             ),
             title: Text(entry.displayName),
             subtitle: Text(

@@ -22,3 +22,13 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// JDK 17-তে lint-এর বাগে (List.removeLast) release build আটকে যায়,
+// তাই lintVital কাজগুলো বন্ধ রাখা হলো।
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
+}

@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth_errors.dart';
 import '../time_format.dart';
+import '../widgets/user_avatar.dart';
 
 /// একজনের সঙ্গে চ্যাটের পর্দা। মেসেজ Realtime-এ সঙ্গে সঙ্গে আসে।
 class ChatScreen extends StatefulWidget {
@@ -11,11 +12,13 @@ class ChatScreen extends StatefulWidget {
     required this.conversationId,
     required this.otherDisplayName,
     required this.otherUsername,
+    this.otherAvatarUrl,
   });
 
   final String conversationId;
   final String otherDisplayName;
   final String otherUsername;
+  final String? otherAvatarUrl;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -27,6 +30,7 @@ class _ChatScreenState extends State<ChatScreen> {
   late final Stream<List<Map<String, dynamic>>> _messagesStream;
   bool _sending = false;
   int _lastMessageCount = -1;
+  bool _markingRead = false;
 
   @override
   void initState() {
@@ -36,6 +40,26 @@ class _ChatScreenState extends State<ChatScreen> {
         .stream(primaryKey: ['id'])
         .eq('conversation_id', widget.conversationId)
         .order('created_at', ascending: true);
+    _markRead();
+  }
+
+  /// অন্যের পাঠানো না-পড়া মেসেজগুলো পড়া হয়েছে বলে চিহ্নিত করা হয়।
+  Future<void> _markRead() async {
+    final me = Supabase.instance.client.auth.currentUser;
+    if (me == null || _markingRead) return;
+    _markingRead = true;
+    try {
+      await Supabase.instance.client
+          .from('messages')
+          .update({'read_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('conversation_id', widget.conversationId)
+          .neq('sender_id', me.id)
+          .isFilter('read_at', null);
+    } catch (_) {
+      // চিহ্ন না বসলেও চ্যাট চলবে।
+    } finally {
+      _markingRead = false;
+    }
   }
 
   @override
@@ -86,13 +110,26 @@ class _ChatScreenState extends State<ChatScreen> {
     final me = Supabase.instance.client.auth.currentUser;
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        titleSpacing: 0,
+        title: Row(
           children: [
-            Text(widget.otherDisplayName),
-            Text(
-              '@${widget.otherUsername}',
-              style: Theme.of(context).textTheme.bodySmall,
+            UserAvatar(
+              displayName: widget.otherDisplayName,
+              avatarUrl: widget.otherAvatarUrl,
+              radius: 18,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.otherDisplayName),
+                  Text(
+                    '@${widget.otherUsername}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -119,6 +156,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   );
                 }
                 final messages = snapshot.data ?? [];
+                final hasUnread = messages.any(
+                  (m) => m['sender_id'] != me?.id && m['read_at'] == null,
+                );
+                if (hasUnread) {
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _markRead(),
+                  );
+                }
                 if (messages.length != _lastMessageCount) {
                   _lastMessageCount = messages.length;
                   _scrollToBottom();
@@ -152,6 +197,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       timeLabel: createdAt == null
                           ? ''
                           : formatMessageTime(createdAt),
+                      isRead: message['read_at'] != null,
                     );
                   },
                 );
@@ -205,11 +251,15 @@ class MessageBubble extends StatelessWidget {
     required this.text,
     required this.isMine,
     required this.timeLabel,
+    this.isRead = false,
   });
 
   final String text;
   final bool isMine;
   final String timeLabel;
+
+  /// নিজের মেসেজ অন্য জন পড়েছে কিনা।
+  final bool isRead;
 
   @override
   Widget build(BuildContext context) {
@@ -239,13 +289,31 @@ class MessageBubble extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(text, style: theme.textTheme.bodyLarge),
-            if (timeLabel.isNotEmpty) ...[
+            if (timeLabel.isNotEmpty || isMine) ...[
               const SizedBox(height: 4),
-              Text(
-                timeLabel,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (timeLabel.isNotEmpty)
+                    Text(
+                      timeLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  if (isMine) ...[
+                    const SizedBox(width: 4),
+                    Text(
+                      isRead ? '✓✓' : '✓',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: isRead
+                            ? colors.primary
+                            : colors.onSurfaceVariant,
+                        fontWeight: isRead ? FontWeight.bold : null,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ],
           ],

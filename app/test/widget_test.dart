@@ -35,6 +35,27 @@ void main() {
 
     expect(find.text('আসসালামু আলাইকুম'), findsOneWidget);
     expect(find.text('১৬:০৫'), findsOneWidget);
+    // না পড়া নিজের মেসেজে এক টিক।
+    expect(find.text('✓'), findsOneWidget);
+  });
+
+  testWidgets('Read message bubble shows double tick', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MessageBubble(
+            text: 'পড়া হয়েছে',
+            isMine: true,
+            timeLabel: '১৬:০৬',
+            isRead: true,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('✓✓'), findsOneWidget);
   });
 
   test('Chat list time formatting in Bengali', () {

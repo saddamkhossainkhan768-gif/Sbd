@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth_errors.dart';
+import '../widgets/user_avatar.dart';
 import 'chat_screen.dart';
 
 /// পরিচিতদের তালিকা: সব ব্যবহারকারী, নাম বা username দিয়ে খোঁজা যায়।
@@ -48,7 +49,7 @@ class ContactsScreenState extends State<ContactsScreen> {
     try {
       var query = Supabase.instance.client
           .from('profiles')
-          .select('id, display_name, username')
+          .select('id, display_name, username, avatar_url')
           .neq('id', me.id);
       final search = _searchController.text.trim().replaceAll(
         RegExp(r'[%(),\\]'),
@@ -126,6 +127,7 @@ class ContactsScreenState extends State<ContactsScreen> {
             conversationId: conversationId,
             otherDisplayName: person['display_name'] as String? ?? '',
             otherUsername: person['username'] as String? ?? '',
+            otherAvatarUrl: person['avatar_url'] as String?,
           ),
         ),
       );
@@ -180,9 +182,9 @@ class ContactsScreenState extends State<ContactsScreen> {
           final name = person['display_name'] as String? ?? '';
           final username = person['username'] as String? ?? '';
           return ListTile(
-            leading: CircleAvatar(
-              backgroundColor: theme.colorScheme.primaryContainer,
-              child: Text(name.isEmpty ? '?' : name.characters.first),
+            leading: UserAvatar(
+              displayName: name,
+              avatarUrl: person['avatar_url'] as String?,
             ),
             title: Text(name),
             subtitle: Text('@$username'),
