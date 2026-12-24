@@ -1,5 +1,6 @@
 allprojects {
     repositories {
+        maven { url = uri("file:///home/hatch/workspace/tools/m2/repository") }
         google()
         mavenCentral()
     }

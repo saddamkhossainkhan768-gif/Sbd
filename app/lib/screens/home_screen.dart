@@ -1,12 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../widgets/user_avatar.dart';
+import '../id_link.dart';
+
+import '../language_service.dart';
+
+import 'call_history_screen.dart';
 import 'chat_list_screen.dart';
 import 'contacts_screen.dart';
-import 'profile_screen.dart';
+import 'me_screen.dart';
+import 'settings_screen.dart';
 
-/// হোম পর্দা: নিচে দুটি ট্যাব — চ্যাট ও পরিচিত।
+/// হোম পর্দা (imo ধাঁচে, v1.15.0): নিচে চারটি ট্যাব —
+/// চ্যাট, কল, পরিচিত ও আমি।
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -17,56 +23,29 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tabIndex = 0;
   final _chatListKey = GlobalKey<ChatListScreenState>();
+  final _callHistoryKey = GlobalKey<CallHistoryScreenState>();
   final _contactsKey = GlobalKey<ContactsScreenState>();
-  String _myName = '';
-  String? _myAvatarUrl;
+  final _meKey = GlobalKey<MeScreenState>();
 
-  @override
-  void initState() {
-    super.initState();
-    _loadMyProfile();
-  }
-
-  Future<void> _loadMyProfile() async {
-    final me = Supabase.instance.client.auth.currentUser;
-    if (me == null) return;
-    try {
-      final row = await Supabase.instance.client
-          .from('profiles')
-          .select('display_name, avatar_url')
-          .eq('id', me.id)
-          .maybeSingle();
-      if (mounted && row != null) {
-        setState(() {
-          _myName = row['display_name'] as String? ?? '';
-          _myAvatarUrl = row['avatar_url'] as String?;
-        });
-      }
-    } catch (_) {
-      // ছবি না এলেও অ্যাপ চলবে, প্রথম অক্ষর দেখাবে।
-    }
-  }
-
-  Future<void> _openProfile() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-    await _loadMyProfile();
-    _chatListKey.currentState?.refresh();
-    _contactsKey.currentState?.refresh();
-  }
-
-  Future<void> _logout() async {
-    await Supabase.instance.client.auth.signOut();
-    // AuthGate নিজে নিজে লগইন পর্দায় ফিরিয়ে নেবে।
-  }
+  static List<String> get _titles => [
+    'SBD',
+    L.s('কল'),
+    L.s('পরিচিত'),
+    L.s('আমি'),
+  ];
 
   void _selectTab(int index) {
     setState(() => _tabIndex = index);
     // ট্যাবে ফিরলেই তালিকা হালনাগাদ করা হয়।
-    if (index == 0) {
-      _chatListKey.currentState?.refresh();
-    } else {
-      _contactsKey.currentState?.refresh();
+    switch (index) {
+      case 0:
+        _chatListKey.currentState?.refresh();
+      case 1:
+        _callHistoryKey.currentState?.refresh();
+      case 2:
+        _contactsKey.currentState?.refresh();
+      case 3:
+        _meKey.currentState?.refresh();
     }
   }
 
@@ -74,46 +53,158 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SBD'),
-        actions: [
-          IconButton(
-            tooltip: 'আমার প্রোফাইল',
-            onPressed: _openProfile,
-            icon: UserAvatar(
-              displayName: _myName,
-              avatarUrl: _myAvatarUrl,
-              radius: 16,
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'লগআউট',
-            onPressed: _logout,
-          ),
-        ],
+        title: Text(_titles[_tabIndex]),
+        actions: _tabIndex == 0
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  tooltip: L.s('ক্যামেরা'),
+                  onPressed: () =>
+                      _chatListKey.currentState?.openCamera(),
+                ),
+                PopupMenuButton<String>(
+                  onSelected: (value) async {
+                    switch (value) {
+                      case 'new_group':
+                        await _chatListKey.currentState?.createGroup();
+                      case 'settings':
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const SettingsScreen(),
+                          ),
+                        );
+                      case 'id_link':
+                        final me =
+                            Supabase.instance.client.auth.currentUser;
+                        if (me == null || !context.mounted) return;
+                        final row = await Supabase.instance.client
+                            .from('profiles')
+                            .select('username')
+                            .eq('id', me.id)
+                            .maybeSingle();
+                        if (!context.mounted) return;
+                        await showMyIdLink(
+                          context,
+                          row?['username'] as String? ?? '',
+                        );
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'new_group',
+                      child: Text(L.s('নতুন গ্রুপ')),
+                    ),
+                    PopupMenuItem(
+                      value: 'settings',
+                      child: Text(L.s('সেটিংস')),
+                    ),
+                    PopupMenuItem(
+                      value: 'id_link',
+                      child: Text(L.s('আমার আইডি লিংক')),
+                    ),
+                  ],
+                ),
+              ]
+            : null,
       ),
       body: IndexedStack(
         index: _tabIndex,
         children: [
           ChatListScreen(key: _chatListKey),
-          ContactsScreen(key: _contactsKey),
+          CallHistoryScreen(key: _callHistoryKey),
+          ContactsScreen(
+            key: _contactsKey,
+            onOpenCallHistory: () => _selectTab(1),
+          ),
+          MeScreen(key: _meKey),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: SbdBottomBar(
         selectedIndex: _tabIndex,
         onDestinationSelected: _selectTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline),
-            selectedIcon: Icon(Icons.chat_bubble),
-            label: 'চ্যাট',
+      ),
+    );
+  }
+}
+
+/// নিচের ট্যাব বার (v1.16.1): Material NavigationBar-এর বদলে নিজে বানানো,
+/// যাতে কোনো ফোনে আইকন/লেখা অদৃশ্য না হয় — রঙ ও মাপ এখানে স্পষ্ট করে দেওয়া।
+class SbdBottomBar extends StatelessWidget {
+  const SbdBottomBar({
+    super.key,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tabs = <(IconData, IconData, String)>[
+      (Icons.chat_bubble_outline, Icons.chat_bubble, L.s('চ্যাট')),
+      (Icons.call_outlined, Icons.call, L.s('কল')),
+      (Icons.people_outline, Icons.people, L.s('পরিচিত')),
+      (Icons.person_outline, Icons.person, L.s('আমি')),
+    ];
+    return Material(
+      color: scheme.surface,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => onDestinationSelected(i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: i == selectedIndex
+                                ? scheme.secondaryContainer
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Icon(
+                            i == selectedIndex ? tabs[i].$2 : tabs[i].$1,
+                            size: 24,
+                            color: i == selectedIndex
+                                ? scheme.onSecondaryContainer
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          tabs[i].$3,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: i == selectedIndex
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                            color: i == selectedIndex
+                                ? scheme.onSurface
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.people_outline),
-            selectedIcon: Icon(Icons.people),
-            label: 'পরিচিত',
-          ),
-        ],
+        ),
       ),
     );
   }
