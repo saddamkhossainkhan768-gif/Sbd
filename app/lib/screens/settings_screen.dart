@@ -1142,7 +1142,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.apps_outlined),
                   title: Text(L.s('ভার্সন')),
-                  subtitle: Text(L.s('SBD ভার্সন ১.২১.০')),
+                  subtitle: Text(L.s('SBD ভার্সন ১.২৩.০')),
                 ),
                 // রিপোর্ট অ্যাডমিন: শুধু অ্যাডমিন অ্যাকাউন্টে দেখায়;
                 // সার্ভারেও RLS দিয়ে শুধু ওই অ্যাকাউন্টের অধিকার।

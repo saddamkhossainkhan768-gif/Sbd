@@ -14,6 +14,11 @@ import 'widgets/user_avatar.dart';
 /// লিংক/QR অন্যকে দিলে তিনি খুঁজে কন্টাকে যোগ করতে পারেন।
 String idLinkFor(String username) => 'sbd://user/$username';
 
+/// স্থায়ী ডাউনলোড লিংক (GitHub Release)। নতুন release হলে
+/// শুধু এখানে বদলালেই শেয়ারের সব লেখায় নতুন লিংক যাবে।
+const sbdDownloadUrl =
+    'https://github.com/saddamkhossainkhan768-gif/Sbd/releases/download/v1.22.0/SBD-v1.22.0.apk';
+
 /// লিংক থেকে আসা username, লগইন না থাকলে লগইনের পর দেখানো হয়।
 final pendingIdUsername = ValueNotifier<String?>(null);
 
@@ -94,10 +99,9 @@ Future<void> showMyIdLink(BuildContext context, String username) async {
           icon: const Icon(Icons.share_outlined),
           label: Text(L.s('SBD শেয়ার করুন')),
           onPressed: () async {
-            final text = L.f(
-              'SBD-তে আমার আইডি: {0} — লিংকে চাপ দিলে আমাকে কন্টাকে যোগ করতে পারবেন।',
-              [link],
-            );
+            final text =
+                '${L.f('SBD-তে আমার আইডি: {0} — লিংকে চাপ দিলে আমাকে কন্টাকে যোগ করতে পারবেন।', [link])}'
+                '\n\n${L.f('অ্যাপ ডাউনলোড: {0}', [sbdDownloadUrl])}';
             try {
               await const MethodChannel('sbd/share')
                   .invokeMethod('shareText', {'text': text});

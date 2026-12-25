@@ -1,7 +1,8 @@
 /// SBD অনুবাদ অভিধান (v1.16.0): বাংলা চাবি -> (English, العربية)।
 /// language_service.dart-এর L.s/L.f এটি ব্যবহার করে।
 const Map<String, (String, String)> sbdStrings = {
-  'SBD ভার্সন ১.২১.০': ('SBD version 1.21.0', 'إصدار SBD 1.21.0'),
+  'SBD ভার্সন ১.২৩.০': ('SBD version 1.23.0', 'إصدار SBD 1.23.0'),
+  'অ্যাপ ডাউনলোড: {0}': ('Download the app: {0}', 'حمّل التطبيق: {0}'),
   '🔒 এই মেসেজ পড়া যায়নি': (
     '🔒 This message could not be read',
     '🔒 تعذّرت قراءة هذه الرسالة',

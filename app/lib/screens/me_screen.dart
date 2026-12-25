@@ -61,9 +61,9 @@ class MeScreenState extends State<MeScreen> {
   }
 
   Future<void> _share() async {
-    final text = L.s(
-      'SBD অ্যাপে আসুন — চ্যাট, গ্রুপ, ছবি, ভয়েস মেসেজ আর ভয়েস/ভিডিও কল, সব বাংলায়। অ্যাকাউন্ট খুলে আমাকে নাম বা মোবাইল নাম্বার দিয়ে খুঁজে কন্টাকে যোগ করুন।',
-    );
+    final text =
+        '${L.s('SBD অ্যাপে আসুন — চ্যাট, গ্রুপ, ছবি, ভয়েস মেসেজ আর ভয়েস/ভিডিও কল, সব বাংলায়। অ্যাকাউন্ট খুলে আমাকে নাম বা মোবাইল নাম্বার দিয়ে খুঁজে কন্টাকে যোগ করুন।')}'
+        '\n\n${L.f('অ্যাপ ডাউনলোড: {0}', [sbdDownloadUrl])}';
     try {
       await const MethodChannel('sbd/share')
           .invokeMethod('shareText', {'text': text});
@@ -260,7 +260,7 @@ class HelpScreen extends StatelessWidget {
             Text(body),
             const SizedBox(height: 20),
           ],
-          Center(child: Text(L.s('SBD ভার্সন ১.২১.০'))),
+          Center(child: Text(L.s('SBD ভার্সন ১.২৩.০'))),
         ],
       ),
     );
