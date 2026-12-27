@@ -260,7 +260,7 @@ class HelpScreen extends StatelessWidget {
             Text(body),
             const SizedBox(height: 20),
           ],
-          Center(child: Text(L.s('SBD ভার্সন ১.২৩.০'))),
+          Center(child: Text(L.s('SBD ভার্সন ১.২৪.০'))),
         ],
       ),
     );

@@ -471,7 +471,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  L.s('SBD ভার্সন ১.২৩.০'),
+                  L.s('SBD ভার্সন ১.২৪.০'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

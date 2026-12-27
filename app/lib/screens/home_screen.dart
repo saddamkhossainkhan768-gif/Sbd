@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../id_link.dart';
 
 import '../language_service.dart';
+import '../update_check.dart';
 
 import 'call_history_screen.dart';
 import 'chat_list_screen.dart';
@@ -26,6 +27,14 @@ class _HomeScreenState extends State<HomeScreen> {
   final _callHistoryKey = GlobalKey<CallHistoryScreenState>();
   final _contactsKey = GlobalKey<ContactsScreenState>();
   final _meKey = GlobalKey<MeScreenState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) checkForUpdate(context);
+    });
+  }
 
   static List<String> get _titles => [
     'SBD',
