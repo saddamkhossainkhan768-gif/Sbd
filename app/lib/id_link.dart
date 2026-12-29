@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,6 +10,7 @@ import 'auth_errors.dart';
 import 'language_service.dart';
 import 'presence.dart';
 import 'profiles.dart';
+import 'update_check.dart';
 import 'screens/chat_screen.dart';
 import 'widgets/user_avatar.dart';
 
@@ -14,10 +18,50 @@ import 'widgets/user_avatar.dart';
 /// লিংক/QR অন্যকে দিলে তিনি খুঁজে কন্টাকে যোগ করতে পারেন।
 String idLinkFor(String username) => 'sbd://user/$username';
 
-/// স্থায়ী ডাউনলোড লিংক (GitHub Release)। নতুন release হলে
-/// শুধু এখানে বদলালেই শেয়ারের সব লেখায় নতুন লিংক যাবে।
+/// ফলব্যাক ডাউনলোড লিংক (v1.25.0): সবসময় সর্বশেষ Release-এর পেজ।
+/// শেয়ারের সময় GitHub API থেকে সর্বশেষ APK-র সরাসরি লিংক আনা হয়,
+/// নেট না থাকলে/ব্যর্থ হলে এই লিংক যায় — পুরোনো ভার্সন আর নয়।
 const sbdDownloadUrl =
-    'https://github.com/saddamkhossainkhan768-gif/Sbd/releases/download/v1.22.0/SBD-v1.22.0.apk';
+    'https://github.com/saddamkhossainkhan768-gif/Sbd/releases/latest';
+
+const _latestReleaseApiUrl =
+    'https://api.github.com/repos/saddamkhossainkhan768-gif/Sbd/releases/latest';
+
+/// Release JSON থেকে APK লিংক; না পেলে ফলব্যাক।
+String downloadUrlFromReleaseJson(String body) {
+  try {
+    final release = jsonDecode(body);
+    if (release is Map<String, dynamic>) {
+      return apkUrlFromRelease(release) ?? sbdDownloadUrl;
+    }
+  } catch (_) {}
+  return sbdDownloadUrl;
+}
+
+/// শেয়ারের জন্য সর্বশেষ APK-র সরাসরি লিংক; ব্যর্থ হলে ফলব্যাক।
+Future<String> latestSbdDownloadUrl({
+  Future<String?> Function()? fetchBody,
+}) async {
+  try {
+    final body = fetchBody != null
+        ? await fetchBody()
+        : await _fetchLatestReleaseBody();
+    if (body == null || body.isEmpty) return sbdDownloadUrl;
+    return downloadUrlFromReleaseJson(body);
+  } catch (_) {
+    return sbdDownloadUrl;
+  }
+}
+
+Future<String?> _fetchLatestReleaseBody() async {
+  final response = await http
+      .get(
+        Uri.parse(_latestReleaseApiUrl),
+        headers: {'Accept': 'application/vnd.github+json'},
+      )
+      .timeout(const Duration(seconds: 5));
+  return response.statusCode == 200 ? response.body : null;
+}
 
 /// লিংক থেকে আসা username, লগইন না থাকলে লগইনের পর দেখানো হয়।
 final pendingIdUsername = ValueNotifier<String?>(null);
@@ -99,9 +143,10 @@ Future<void> showMyIdLink(BuildContext context, String username) async {
           icon: const Icon(Icons.share_outlined),
           label: Text(L.s('SBD শেয়ার করুন')),
           onPressed: () async {
+            final downloadUrl = await latestSbdDownloadUrl();
             final text =
                 '${L.f('SBD-তে আমার আইডি: {0} — লিংকে চাপ দিলে আমাকে কন্টাকে যোগ করতে পারবেন।', [link])}'
-                '\n\n${L.f('অ্যাপ ডাউনলোড: {0}', [sbdDownloadUrl])}';
+                '\n\n${L.f('অ্যাপ ডাউনলোড: {0}', [downloadUrl])}';
             try {
               await const MethodChannel('sbd/share')
                   .invokeMethod('shareText', {'text': text});

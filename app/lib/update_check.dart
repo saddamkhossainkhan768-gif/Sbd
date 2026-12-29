@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'language_service.dart';
 
 /// বর্তমান সংস্করণ — pubspec.yaml-এর version-এর সঙ্গে মিলিয়ে রাখতে হবে।
-const sbdCurrentVersion = '1.24.0';
+const sbdCurrentVersion = '1.25.0';
 
 const _latestReleaseUrl =
     'https://api.github.com/repos/saddamkhossainkhan768-gif/Sbd/releases/latest';

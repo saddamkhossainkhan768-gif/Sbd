@@ -8,7 +8,7 @@ const Map<String, (String, String)> sbdStrings = {
   ),
   'পরে': ('Later', 'لاحقًا'),
   'ডাউনলোড করুন': ('Download', 'تنزيل'),
-  'SBD ভার্সন ১.২৪.০': ('SBD version 1.24.0', 'إصدار SBD 1.24.0'),
+  'SBD ভার্সন ১.২৫.০': ('SBD version 1.25.0', 'إصدار SBD 1.25.0'),
   'অ্যাপ ডাউনলোড: {0}': ('Download the app: {0}', 'حمّل التطبيق: {0}'),
   '🔒 এই মেসেজ পড়া যায়নি': (
     '🔒 This message could not be read',
