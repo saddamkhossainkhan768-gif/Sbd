@@ -8,7 +8,52 @@ const Map<String, (String, String)> sbdStrings = {
   ),
   'পরে': ('Later', 'لاحقًا'),
   'ডাউনলোড করুন': ('Download', 'تنزيل'),
-  'SBD ভার্সন ১.২৫.০': ('SBD version 1.25.0', 'إصدار SBD 1.25.0'),
+  'SBD ভার্সন ১.২৯.০': ('SBD version 1.29.0', 'إصدار SBD 1.29.0'),
+  'ই-বুক / E-Book': ('E-Book', 'الكتاب الإلكتروني'),
+  'লেখক': ('Author', 'المؤلف'),
+  'বইটি পড়ুন': ('Read the book', 'اقرأ الكتاب'),
+  'PDF ডাউনলোড': ('Download PDF', 'تنزيل PDF'),
+  'ছোট দোকান ও অনলাইন ব্যবসা শেখার সহজ বাংলা গাইড — পণ্য বাছাই, দাম, ফেসবুক ও Zatiq-এ বিক্রি, ক্যাশ অন ডেলিভারি আর হিসাব রাখা।':
+      (
+        'An easy Bengali guide to small-shop and online business — choosing products, pricing, selling on Facebook and Zatiq, cash on delivery and keeping accounts.',
+        'دليل بنغالي سهل للأعمال الصغيرة والتجارة عبر الإنترنت.',
+      ),
+  'PDF ডাউনলোড হয়েছে — Downloads ফোল্ডারে দেখুন।': (
+    'PDF downloaded — check the Downloads folder.',
+    'تم تنزيل PDF — تحقق من مجلد التنزيلات.',
+  ),
+  'PDF ডাউনলোড হয়েছে': ('PDF downloaded', 'تم تنزيل PDF'),
+  'PDF ডাউনলোড হয়নি, আবার চেষ্টা করুন।': (
+    'PDF download failed, please try again.',
+    'فشل تنزيل PDF، حاول مرة أخرى.',
+  ),
+  'লেখা ছোট করুন': ('Smaller text', 'تصغير النص'),
+  'লেখা বড় করুন': ('Bigger text', 'تكبير النص'),
+  'বইটি খোলা যায়নি।': ('The book could not be opened.', 'تعذّر فتح الكتاب.'),
+  'প্রকাশিত বই — কিনতে বইয়ে চাপ দিন।': (
+    'Published books — tap a book to buy it.',
+    'الكتب المنشورة — اضغط على كتاب لشرائه.',
+  ),
+  'ওয়েবসাইট': ('Website', 'الموقع'),
+  'নতুন করে দেখুন': ('Refresh', 'تحديث'),
+  'ওয়েবসাইট খোলা যায়নি, আবার চেষ্টা করুন।': (
+    'Could not open the website, please try again.',
+    'تعذّر فتح الموقع، حاول مرة أخرى.',
+  ),
+  'বইয়ের তালিকা আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।': (
+    'Could not load the book list. Check your internet and try again.',
+    'تعذّر تحميل قائمة الكتب. تحقق من الإنترنت وحاول مرة أخرى.',
+  ),
+  'এখনো প্রকাশিত বই নেই।': (
+    'No published books yet.',
+    'لا توجد كتب منشورة بعد.',
+  ),
+  'টাকা': ('taka', 'تاكا'),
+  'ফ্রি': ('Free', 'مجاني'),
+  'কিনুন': ('Buy', 'اشترِ'),
+  'ফ্রি নিন': ('Get free', 'احصل مجانًا'),
+  'সব বই': ('All books', 'كل الكتب'),
+  'LekhaPora-র বই': ('LekhaPora books', 'كتب LekhaPora'),
   'অ্যাপ ডাউনলোড: {0}': ('Download the app: {0}', 'حمّل التطبيق: {0}'),
   '🔒 এই মেসেজ পড়া যায়নি': (
     '🔒 This message could not be read',

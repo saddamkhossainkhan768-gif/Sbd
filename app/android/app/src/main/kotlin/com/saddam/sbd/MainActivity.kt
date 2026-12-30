@@ -1,7 +1,11 @@
 package com.saddam.sbd
 
+import android.content.ContentValues
 import android.content.Intent
 import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import java.io.File
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -27,6 +31,33 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     startActivity(Intent.createChooser(intent, "SBD শেয়ার করুন"))
                     result.success(true)
+                }
+                "savePdfToDownloads" -> {
+                    // ই-বুক PDF Downloads ফোল্ডারে সেভ (Android 10+ অনুমতি লাগে না)।
+                    try {
+                        val bytes = call.argument<ByteArray>("bytes") ?: ByteArray(0)
+                        val fileName = call.argument<String>("fileName") ?: "ebook.pdf"
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            val values = ContentValues().apply {
+                                put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                                put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+                                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                            }
+                            val uri = contentResolver.insert(
+                                MediaStore.Downloads.EXTERNAL_CONTENT_URI, values
+                            ) ?: throw IllegalStateException("insert failed")
+                            contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                                ?: throw IllegalStateException("open failed")
+                            result.success("Downloads/$fileName")
+                        } else {
+                            val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                            val file = File(dir, fileName)
+                            file.writeBytes(bytes)
+                            result.success(file.absolutePath)
+                        }
+                    } catch (e: Exception) {
+                        result.error("SAVE_FAILED", e.message, null)
+                    }
                 }
                 "getDeviceName" -> result.success(
                     listOf(Build.MANUFACTURER, Build.MODEL)

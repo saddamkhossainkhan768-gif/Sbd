@@ -9,6 +9,7 @@ import '../id_link.dart';
 import '../notifications.dart';
 import '../profiles.dart';
 import '../widgets/user_avatar.dart';
+import 'ebook_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
 
@@ -190,6 +191,12 @@ class MeScreenState extends State<MeScreen> {
           onTap: _share,
         ),
         _menuRow(
+          icon: Icons.menu_book_outlined,
+          title: L.s('ই-বুক / E-Book'),
+          subtitle: 'ছোট দোকান ও অনলাইন ব্যবসা গাইড',
+          onTap: () => _open(EbookScreen()),
+        ),
+        _menuRow(
           icon: Icons.help_outline,
           title: L.s('সাহায্য ও মতামত'),
           onTap: () => _open(HelpScreen()),
@@ -261,7 +268,7 @@ class HelpScreen extends StatelessWidget {
             Text(body),
             const SizedBox(height: 20),
           ],
-          Center(child: Text(L.s('SBD ভার্সন ১.২৫.০'))),
+          Center(child: Text(L.s('SBD ভার্সন ১.২৯.০'))),
         ],
       ),
     );

@@ -9,6 +9,7 @@ import '../update_check.dart';
 import 'call_history_screen.dart';
 import 'chat_list_screen.dart';
 import 'contacts_screen.dart';
+import 'ebook_screen.dart';
 import 'me_screen.dart';
 import 'settings_screen.dart';
 
@@ -76,6 +77,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     switch (value) {
                       case 'new_group':
                         await _chatListKey.currentState?.createGroup();
+                      case 'ebook':
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const EbookScreen(),
+                          ),
+                        );
                       case 'settings':
                         await Navigator.of(context).push(
                           MaterialPageRoute(
@@ -102,6 +109,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     PopupMenuItem(
                       value: 'new_group',
                       child: Text(L.s('নতুন গ্রুপ')),
+                    ),
+                    PopupMenuItem(
+                      value: 'ebook',
+                      child: Text(L.s('ই-বুক / E-Book')),
                     ),
                     PopupMenuItem(
                       value: 'settings',

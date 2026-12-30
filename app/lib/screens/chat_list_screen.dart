@@ -11,6 +11,7 @@ import '../time_format.dart';
 import '../widgets/user_avatar.dart';
 import 'chat_screen.dart';
 import 'create_group_screen.dart';
+import 'ebook_screen.dart';
 
 class _ChatEntry {
   _ChatEntry({
@@ -61,6 +62,7 @@ class ChatListScreen extends StatefulWidget {
 }
 
 class ChatListScreenState extends State<ChatListScreen> {
+  final _lekhaPoraKey = GlobalKey<LekhaPoraHomeSectionState>();
   List<_ChatEntry> _chats = [];
   String _search = '';
   bool _loading = true;
@@ -73,6 +75,7 @@ class ChatListScreenState extends State<ChatListScreen> {
   }
 
   Future<void> refresh() async {
+    _lekhaPoraKey.currentState?.refresh();
     final client = Supabase.instance.client;
     final me = client.auth.currentUser;
     if (me == null) return;
@@ -346,6 +349,7 @@ class ChatListScreenState extends State<ChatListScreen> {
               onChanged: (value) => setState(() => _search = value),
             ),
           ),
+          LekhaPoraHomeSection(key: _lekhaPoraKey),
           Expanded(child: _buildBody(context)),
         ],
       ),
